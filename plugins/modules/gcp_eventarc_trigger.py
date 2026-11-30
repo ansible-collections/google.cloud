@@ -267,8 +267,8 @@ extends_documentation_fragment:
 """  # noqa: E501
 
 EXAMPLES = r"""
-- name: Create Eventarc Trigger with Workflow detination
-  google.cloud.gc_eventarc_trigger:
+- name: Create Eventarc Trigger with Workflow destination
+  google.cloud.gcp_eventarc_trigger:
     name: my-trigger
     state: present
     location: us-central1
@@ -298,7 +298,7 @@ EXAMPLES = r"""
 ################################################################################
 
 - name: Delete Eventarc Trigger
-  google.cloud.gc_eventarc_trigger:
+  google.cloud.gcp_eventarc_trigger:
     name: my-trigger
     state: absent
     location: us-central1
@@ -713,7 +713,7 @@ class Eventarc(gcp_v2.Resource):
         # --------- BEGIN custom decoder code ---------
         # flatten the name and shift the FQ name to id
         self.debug(decoded=False, response=response)
-        if not gcp_v2.empty(response):
+        if not gcp_v2.empty(response) and "name" in response:
             trigger_id = response.pop("name")
             response["name"] = gcp_v2.flatten_name(trigger_id)
             response["id"] = trigger_id

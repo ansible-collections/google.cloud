@@ -108,6 +108,12 @@
         service_account_file: "{{ gcp_cred_file | default(omit) }}"
       register: _mypipeline
 
+    - name: Run assertions
+      ansible.builtin.assert:
+        that:
+          - _mypipeline is changed
+          - _mypipeline.loggingConfig.logSeverity == "WARNING"
+
   always:
     - name: Teardown
       ansible.builtin.debug:

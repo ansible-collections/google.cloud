@@ -3,7 +3,7 @@ custom_code:
   decoder: |
     # flatten the name and shift the FQ name to id
     self.debug(decoded=False, response=response)
-    if not gcp_v2.empty(response):
+    if not gcp_v2.empty(response) and "name" in response:
       trigger_id = response.pop("name")
       response["name"] = gcp_v2.flatten_name(trigger_id)
       response["id"] = trigger_id

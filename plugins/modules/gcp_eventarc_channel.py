@@ -208,6 +208,8 @@ class Eventarc(gcp_v2.Resource):
         "Custom encoder function, mutates the request object before it is sent to the API."
 
         # --------- BEGIN custom encoder code ---------
+        if self._state == "absent":
+            return {}
         self.debug(encoded=False, request=request)
         # we already have all the pieces to build the right channelId
         fq_name = "projects/{project}/locations/{location}/channels/{name}".format(**self.module.params)
@@ -224,7 +226,7 @@ class Eventarc(gcp_v2.Resource):
         # --------- BEGIN custom decoder code ---------
         # flatten the name and shift the FQ name to id
         self.debug(decoded=False, response=response)
-        if not gcp_v2.empty(response):
+        if not gcp_v2.empty(response) and "name" in response:
             channel_id = response.pop("name")
             response["name"] = gcp_v2.flatten_name(channel_id)
             response["id"] = channel_id
