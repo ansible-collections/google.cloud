@@ -2233,6 +2233,31 @@ class CloudRunV2(gcp_v2.Resource):
         return request
         # --------- END custom encoder code ---------
 
+    def decode(self, response):
+        "Custom decoder function, mutates the response object before it is returned to the module caller."
+
+        # --------- BEGIN custom decoder code ---------
+        # flatten name
+        self.debug(response=response, decoded=False)
+        if not gcp_v2.empty(response):
+            if response.get("name"):
+                n = response.pop("name")
+                response["id"] = n
+                response["name"] = gcp_v2.flatten_name(n)
+            # initialDelaySeconds default for probes is 0, but 0 is stripped away
+            # (correctly) by the API, need to put back if defined
+            containers = response["template"].pop("containers", [])
+            for i, c in enumerate(containers):
+                if "livenessProbe" in c and "initialDelaySeconds" not in c["livenessProbe"]:
+                    containers[i]["livenessProbe"]["initialDelaySeconds"] = 0
+                if "startupProbe" in c and "initialDelaySeconds" not in c["startupProbe"]:
+                    containers[i]["startupProbe"]["initialDelaySeconds"] = 0
+            response["template"]["containers"] = containers
+        self.debug(response=response, decoded=True)
+
+        return response
+        # --------- END custom decoder code ---------
+
 
 ################################################################################
 # Main

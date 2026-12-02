@@ -134,13 +134,6 @@ options:
     description:
       - Whether the resource should exist.
     type: str
-  tags:
-    description:
-      - A map of resource manager tags.
-      - Resource manager tag keys and values have the same definition as resource manager tags.
-      - Keys must be in the format tagKeys/{tag_key_id}, and values are in the format tagValues/{tag_value_id}.
-      - This property is immutable, to change it, you must delete and recreate the resource.
-    type: dict
   template:
     description:
       - The template used to create executions for this Job.
@@ -1891,7 +1884,6 @@ class CloudRunV2(gcp_v2.Resource):
             "launchStage": self.request.get("launch_stage"),
             "runExecutionToken": self.request.get("run_execution_token"),
             "startExecutionToken": self.request.get("start_execution_token"),
-            "tags": self.request.get("tags"),
             "template": gcp_v2.remove_empties(
                 Template(self.request.get("template", {})).to_request()
             ),  # remove empty values
@@ -1917,6 +1909,26 @@ class CloudRunV2(gcp_v2.Resource):
             "uid": self.response.get("uid"),
             "updateTime": self.response.get("updateTime"),
         }
+
+    def decode(self, response):
+        "Custom decoder function, mutates the response object before it is returned to the module caller."
+
+        # --------- BEGIN custom decoder code ---------
+        self.debug(response=response, decoded=False)
+        if not gcp_v2.empty(response):
+            # initialDelaySeconds default for probes is 0, but 0 is stripped away
+            # (correctly) by the API, need to put back if defined
+            containers = response["template"].pop("containers", [])
+            for i, c in enumerate(containers):
+                if "livenessProbe" in c and "initialDelaySeconds" not in c["livenessProbe"]:
+                    containers[i]["livenessProbe"]["initialDelaySeconds"] = 0
+                if "startupProbe" in c and "initialDelaySeconds" not in c["startupProbe"]:
+                    containers[i]["startupProbe"]["initialDelaySeconds"] = 0
+            response["template"]["containers"] = containers
+        self.debug(response=response, decoded=True)
+
+        return response
+        # --------- END custom decoder code ---------
 
 
 ################################################################################
@@ -1981,9 +1993,6 @@ def main():
             start_execution_token=dict(
                 type="str",
                 no_log=False,
-            ),
-            tags=dict(
-                type="dict",
             ),
             template=dict(
                 type="dict",
