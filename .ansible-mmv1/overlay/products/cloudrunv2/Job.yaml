@@ -1,0 +1,47 @@
+---
+virtual_fields:
+  - name: deletion_protection
+    exclude: true  # only for TF state
+properties:
+  - name: tags
+    type: KeyValuePairs
+    exclude: true
+
+custom_code:
+  pre_delete: _drop
+  decoder: |-
+    self.debug(response=response, decoded=False)
+    if not gcp_v2.empty(response):
+        # initialDelaySeconds default for probes is 0, but 0 is stripped away
+        # (correctly) by the API, need to put back if defined
+        containers = response["template"].pop("containers", [])
+        for i, c in enumerate(containers):
+            if "livenessProbe" in c and "initialDelaySeconds" not in c["livenessProbe"]:
+                    containers[i]["livenessProbe"]["initialDelaySeconds"] = 0
+            if "startupProbe" in c and "initialDelaySeconds" not in c["startupProbe"]:
+                    containers[i]["startupProbe"]["initialDelaySeconds"] = 0
+        response["template"]["containers"] = containers
+    self.debug(response=response, decoded=True)
+
+    return response
+
+samples:
+  - name: ansible_doc_job_basic
+    exclude_test: true
+    steps:
+      - name: ansible_doc_job_basic
+  - name: ansible_doc_job_multi
+    exclude_test: true
+    steps:
+      - name: ansible_doc_job_multi
+  - name: ansible_doc_job_empty_dir
+    exclude_test: true
+    steps:
+      - name: ansible_doc_job_empty_dir
+  - name: ansible_test_job
+    exclude_basic_doc: true
+    steps:
+      - name: ansible_setup_job
+      - name: ansible_test_job
+      - name: ansible_teardown_job
+...
