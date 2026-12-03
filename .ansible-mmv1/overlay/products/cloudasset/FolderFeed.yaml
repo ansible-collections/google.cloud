@@ -1,16 +1,21 @@
 ---
+base_url: "folders/{folder}/feeds"
+create_url: "folders/{folder}/feeds?feedId={feed_id}"
 self_link: "folders/{folder}/feeds/{feed_id}"
 update_url: "folders/{folder}/feeds/{feed_id}?updateMask={update_mask}"
 custom_code:
   custom_import: _drop
-  encoder: |
+  encoder: |-
     r = {}
     # wrap the request in a feed field on create/update
     if self._state != "absent":
         r["feed"] = request
 
     return r
-  pre_update: |
+  pre_read: |-
+    # Accept both "123456789" and "folders/123456789"
+    resource.url_params["folder"] = gcp_v2.flatten_name(str(resource.url_params["folder"]))
+  pre_update: |-
     # update mask is required on updates
     resource.url_params["update_mask"] = ",".join(resource.dot_fields())
 samples:

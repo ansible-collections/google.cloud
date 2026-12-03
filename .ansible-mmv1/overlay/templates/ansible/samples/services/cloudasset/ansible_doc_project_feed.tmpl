@@ -1,7 +1,7 @@
 - name: Create an Asset Project Feed
   google.cloud.gcp_cloudasset_project_feed:
     feed_id: my-feed  # must be unique at the project level
-    project: 123456789  # must be the numeric project identifier
+    project: "123456789"  # must be a string with the numeric project identifier
     state: present
     content_type: RESOURCE
     asset_types:

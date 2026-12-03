@@ -1,7 +1,7 @@
 - name: Create an Asset Folder Feed
   google.cloud.gcp_cloudasset_folder_feed:
     feed_id: my-feed  # must be unique at the folder level
-    folder: 123456789  # must be the numeric identifier
+    folder: "123456789"  # must be a string with the numeric folder identifier
     state: present
     billing_project: my-billing-project
     content_type: RESOURCE

@@ -57,6 +57,11 @@ RESERVED_RETURN_KEYS = {
     "values": "value_values",
 }
 
+# Map request field names to X-Goog header names
+REQUEST_TO_XGOOG_HEADERS = {
+    "billing_project": "X-Goog-User-Project",
+}
+
 
 # Define a type alias for a nested dictionary structure
 NestedDict = T.Dict[str, T.Union[T.Any, "NestedDict", T.List[T.Any]]]
@@ -220,6 +225,7 @@ class Resource(object):
     response: NestedDict = {}
     op_configs: ResourceOpConfigs
     url_params: NestedDict = {}
+    _x_goog_headers: T.Dict[str, str] = {}
 
     def __init__(
         self,
@@ -242,6 +248,30 @@ class Resource(object):
 
     def debug(self, **kwargs) -> None:
         debug(self.module, **kwargs)
+
+    def extract_x_goog_headers(self) -> T.Dict[str, str]:
+        """
+        Extracts request fields that should be converted to X-Goog headers
+        based on the REQUEST_TO_XGOOG_HEADERS mapping.
+
+        Returns:
+            A dict of header name -> value pairs to inject into the request
+        """
+        headers: T.Dict[str, str] = {}
+
+        for field, header in REQUEST_TO_XGOOG_HEADERS.items():
+            if field in self.request:
+                value: T.Any = self.request.pop(field)
+                # Convert to string in case it's not already
+                headers[header] = str(value)
+                self.debug(
+                    action="extract_x_goog_headers",
+                    field=field,
+                    header=header,
+                    value=value,
+                )
+
+        return headers
 
     def session(self) -> Session:
         "Returns an authenticated GCP session"
@@ -311,6 +341,9 @@ class Resource(object):
     def to_request(self) -> NestedDict:
         "This should be built from self.request"
 
+        # Extract X-Goog headers from request fields before building the request
+        self._x_goog_headers = self.extract_x_goog_headers()
+
         req = remove_empties(self._request()) or {}
 
         return req
@@ -343,9 +376,15 @@ class Resource(object):
         Make GET request.
         """
 
+        # Ensure X-Goog headers are extracted even for GET requests
+        if not self._x_goog_headers:
+            self._x_goog_headers = self.extract_x_goog_headers()
+
         self.debug(method="get", link=link)
 
-        return self.if_object(self.session().get(link), allow_not_found)
+        return self.if_object(
+            self.session().get(link, headers=self._x_goog_headers), allow_not_found
+        )
 
     def list(self, link: str, key: str, filters: T.Optional[T.List[str]] = None) -> T.List[NestedDict]:
         """
@@ -368,6 +407,10 @@ class Resource(object):
         Returns:
             A flat list of resource dicts across all pages.
         """
+        # Ensure X-Goog headers are extracted even for LIST requests
+        if not self._x_goog_headers:
+            self._x_goog_headers = self.extract_x_goog_headers()
+
         self.debug(method="list", link=link, filters=filters)
         params: T.Dict[str, T.Any] = {}
         if filters:
@@ -378,7 +421,9 @@ class Resource(object):
 
         while next_page_token is not None:
             self.debug(next_page_token=next_page_token, link=link, params=params)
-            response: T.Optional[RequestsResponse] = self.session().full_get(link, params=params or None)
+            response: T.Optional[RequestsResponse] = self.session().full_get(
+                link, params=params or None, headers=self._x_goog_headers
+            )
             result: T.Optional[NestedDict] = self.if_object(response, allow_not_found=True)
             if result is None:
                 break
@@ -490,7 +535,9 @@ class Resource(object):
 
         req = self.encode(self.to_request())
         self.debug(method="post", link=link, request=req)
-        return self.if_object(self.session().post(link, req))
+        return self.if_object(
+            self.session().post(link, req, headers=self._x_goog_headers)
+        )
 
     def put(self, link) -> T.Optional[NestedDict]:
         """
@@ -499,7 +546,9 @@ class Resource(object):
 
         req = self.encode(self.to_request() or {})
         self.debug(method="put", link=link, request=req)
-        return self.if_object(self.session().put(link, req))
+        return self.if_object(
+            self.session().put(link, req, headers=self._x_goog_headers)
+        )
 
     def patch(self, link) -> T.Optional[NestedDict]:
         """
@@ -508,7 +557,9 @@ class Resource(object):
 
         req = self.encode(self.to_request() or {})
         self.debug(method="patch", link=link, request=req)
-        return self.if_object(self.session().patch(link, req))
+        return self.if_object(
+            self.session().patch(link, req, headers=self._x_goog_headers)
+        )
 
     def delete(self, link) -> T.Optional[NestedDict]:
         """

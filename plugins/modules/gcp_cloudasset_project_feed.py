@@ -152,7 +152,7 @@ EXAMPLES = r"""
 - name: Create an Asset Project Feed
   google.cloud.gcp_cloudasset_project_feed:
     feed_id: my-feed  # must be unique at the project level
-    project: 123456789  # must be the numeric project identifier
+    project: "123456789"  # must be a string with the numeric project identifier
     state: present
     content_type: RESOURCE
     asset_types:
@@ -319,7 +319,6 @@ class CloudAsset(gcp_v2.Resource):
             r["feed"] = request
 
         return r
-
         # --------- END custom encoder code ---------
 
 
@@ -542,7 +541,6 @@ def main():
                     # --------- BEGIN pre-update custom code ---------
                     # update mask is required on updates
                     resource.url_params["update_mask"] = ",".join(resource.dot_fields())
-
                     # --------- END pre-update custom code ---------
                     if update_link == "":
                         update_link = resource.build_link("update")

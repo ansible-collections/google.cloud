@@ -41,10 +41,10 @@ options:
   filters:
     elements: str
     type: list
-  folder_id:
+  folder:
     description:
-      - The ID of the folder where this feed has been created.
-      - Both [FOLDER_NUMBER] and folders/[FOLDER_NUMBER] are accepted.
+      - The folder this feed should be created in.
+    required: true
     type: str
 requirements:
   - python >= 3.8
@@ -191,8 +191,9 @@ def main():
                 type="list",
                 elements="str",
             ),
-            folder_id=dict(
+            folder=dict(
                 type="str",
+                required=True,
             ),
         ),
         supports_check_mode=True,
@@ -203,7 +204,7 @@ def main():
 
     # info modules only require the "collection" url
     op_configs = gcp_v2.ResourceOpConfigs(
-        base_url="https://cloudasset.googleapis.com/v1/", base_uri="folders/{folder_id}/feeds", configs={}
+        base_url="https://cloudasset.googleapis.com/v1/", base_uri="folders/{folder}/feeds", configs={}
     )
 
     info = gcp_v2.Resource(

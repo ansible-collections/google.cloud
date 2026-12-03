@@ -158,7 +158,7 @@ EXAMPLES = r"""
 - name: Create an Asset Folder Feed
   google.cloud.gcp_cloudasset_folder_feed:
     feed_id: my-feed  # must be unique at the folder level
-    folder: 123456789  # must be the numeric identifier
+    folder: "123456789"  # must be a string with the numeric folder identifier
     state: present
     billing_project: my-billing-project
     content_type: RESOURCE
@@ -327,7 +327,6 @@ class CloudAsset(gcp_v2.Resource):
             r["feed"] = request
 
         return r
-
         # --------- END custom encoder code ---------
 
 
@@ -421,11 +420,11 @@ def main():
     changed = False
     op_configs = gcp_v2.ResourceOpConfigs(
         base_url="https://cloudasset.googleapis.com/v1/",
-        base_uri="folders/{folder_id}/feeds",
+        base_uri="folders/{folder}/feeds",
         configs={
             "create": gcp_v2.ResourceOpConfig(
                 **{
-                    "uri": "folders/{folder_id}/feeds?feedId={feed_id}",
+                    "uri": "folders/{folder}/feeds?feedId={feed_id}",
                     "async_uri": "",
                     "verb": "POST",
                     "timeout_minutes": 20,
@@ -462,6 +461,11 @@ def main():
     # END massaging ResourceRef properties
 
     read_link: str = ""  # give it a chance for pre-read to overload
+
+    # --------- BEGIN pre-read custom code ---------
+    # Accept both "123456789" and "folders/123456789"
+    resource.url_params["folder"] = gcp_v2.flatten_name(str(resource.url_params["folder"]))
+    # --------- END pre-read custom code ---------
 
     if read_link == "":
         read_link = resource.build_link("read")
@@ -550,7 +554,6 @@ def main():
                     # --------- BEGIN pre-update custom code ---------
                     # update mask is required on updates
                     resource.url_params["update_mask"] = ",".join(resource.dot_fields())
-
                     # --------- END pre-update custom code ---------
                     if update_link == "":
                         update_link = resource.build_link("update")

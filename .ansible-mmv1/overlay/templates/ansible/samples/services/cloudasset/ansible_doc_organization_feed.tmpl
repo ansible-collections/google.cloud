@@ -1,7 +1,7 @@
 - name: Create an Asset Organization Feed
   google.cloud.gcp_cloudasset_organization_feed:
     feed_id: my-feed  # must be unique at the organization level
-    org_id: 123456789  # must be the numeric org identifier
+    org_id: "123456789"  # must be a string with the numeric org identifier
     billing_project: my-billing-project
     state: present
     content_type: RESOURCE
