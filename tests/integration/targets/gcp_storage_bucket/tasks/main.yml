@@ -4,3 +4,6 @@
 
 - name: Tests for IAM Configuration support
   ansible.builtin.include_tasks: iam_configuration.yml
+
+- name: Tests for soft delete policy
+  ansible.builtin.include_tasks: soft_delete_policy.yml

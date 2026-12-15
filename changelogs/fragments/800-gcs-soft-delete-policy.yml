@@ -1,0 +1,2 @@
+minor_changes:
+  - gcp_storage_bucket - soft delete policy (https://github.com/ansible-collections/google.cloud/pull/800)
