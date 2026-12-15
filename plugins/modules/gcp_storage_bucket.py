@@ -848,14 +848,14 @@ projectNumber:
   - The project number of the project the bucket belongs to.
   returned: success
   type: str
-soft_delete_policy:
+softDeletePolicy:
   description:
   - The bucket's soft delete policy.
   - See U(https://cloud.google.com/storage/docs/soft-delete) for more information.
   returned: success
   type: complex
   contains:
-    retention_duration_seconds:
+    retentionDurationSeconds:
       description:
       - The period of time in seconds that soft-deleted objects in the bucket will
         be retained and cannot be permanently deleted.
