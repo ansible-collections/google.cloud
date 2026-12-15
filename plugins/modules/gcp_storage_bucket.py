@@ -360,6 +360,19 @@ options:
         - The entity, in the form project-owner-projectId.
         required: false
         type: str
+  soft_delete_policy:
+    description:
+    - The bucket's soft delete policy.
+    - See U(https://cloud.google.com/storage/docs/soft-delete) for more information.
+    required: false
+    type: dict
+    suboptions:
+      retention_duration_seconds:
+        description:
+        - The period of time in seconds that soft-deleted objects in the bucket will
+          be retained and cannot be permanently deleted.
+        required: false
+        type: int
   storage_class:
     description:
     - The bucket's default storage class, used whenever no storageClass is specified
@@ -835,6 +848,19 @@ projectNumber:
   - The project number of the project the bucket belongs to.
   returned: success
   type: str
+soft_delete_policy:
+  description:
+  - The bucket's soft delete policy.
+  - See U(https://cloud.google.com/storage/docs/soft-delete) for more information.
+  returned: success
+  type: complex
+  contains:
+    retention_duration_seconds:
+      description:
+      - The period of time in seconds that soft-deleted objects in the bucket will
+        be retained and cannot be permanently deleted.
+      returned: success
+      type: int
 storageClass:
   description:
   - The bucket's default storage class, used whenever no storageClass is specified
@@ -1018,6 +1044,7 @@ def main():
             metageneration=dict(type='int'),
             name=dict(type='str'),
             owner=dict(type='dict', options=dict(entity=dict(type='str'))),
+            soft_delete_policy=dict(type='dict', options=dict(retention_duration_seconds=dict(type='int'))),
             storage_class=dict(type='str'),
             versioning=dict(type='dict', options=dict(enabled=dict(type='bool'))),
             website=dict(type='dict', options=dict(main_page_suffix=dict(type='str'), not_found_page=dict(type='str'))),
@@ -1089,6 +1116,7 @@ def resource_to_request(module):
         u'metageneration': module.params.get('metageneration'),
         u'name': module.params.get('name'),
         u'owner': BucketOwner(module.params.get('owner', {}), module).to_request(),
+        u'softDeletePolicy': BucketSoftDeletePolicy(module.params.get('soft_delete_policy', {}), module).to_request(),
         u'storageClass': module.params.get('storage_class'),
         u'versioning': BucketVersioning(module.params.get('versioning', {}), module).to_request(),
         u'website': BucketWebsite(module.params.get('website', {}), module).to_request(),
@@ -1171,6 +1199,7 @@ def response_to_hash(module, response):
         u'name': response.get(u'name'),
         u'owner': BucketOwner(response.get(u'owner', {}), module).from_response(),
         u'projectNumber': response.get(u'projectNumber'),
+        u'softDeletePolicy': BucketSoftDeletePolicy(response.get('softDeletePolicy', {}), module).from_response(),
         u'storageClass': response.get(u'storageClass'),
         u'timeCreated': response.get(u'timeCreated'),
         u'updated': response.get(u'updated'),
@@ -1517,6 +1546,24 @@ class BucketIamconfiguration(object):
             u'uniformBucketLevelAccess': self.transport.get('uniformBucketLevelAccess'),
         })
 
+class BucketSoftDeletePolicy(object):
+    def __init__(self, transport, module):
+        self.module = module
+        # transport can be either the request or response objects
+        if transport:
+            self.transport = transport
+        else:
+            self.transport = {}
+
+    def to_request(self):
+        return remove_nones_from_dict({
+            u'retentionDurationSeconds': self.transport.get('retention_duration_seconds'),
+        })
+
+    def from_response(self):
+        return remove_nones_from_dict({
+            u'retentionDurationSeconds': self.transport.get('retentionDurationSeconds'),
+        })
 
 if __name__ == '__main__':
     main()
