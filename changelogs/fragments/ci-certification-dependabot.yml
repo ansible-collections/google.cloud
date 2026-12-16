@@ -1,0 +1,2 @@
+trivial:
+  - github_actions - Added a certification workflow using the shared collections-standards caller and a Dependabot configuration for GitHub Actions updates.
