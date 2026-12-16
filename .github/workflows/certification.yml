@@ -1,0 +1,16 @@
+---
+name: Certification
+
+on:
+  pull_request:
+    branches: ["master"]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  certification:
+    uses: eco-ansible-content/collections-standards/.github/workflows/certification.yml@2e0a0b6a1d31797c3acc1aa3f2306ffe802dbb4d
