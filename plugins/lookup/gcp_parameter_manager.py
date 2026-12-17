@@ -185,6 +185,18 @@ except ImportError:
     HAS_GOOGLE_CLOUD_COLLECTION = False
 
 
+# parameters that hold credentials, masked before the parameters are logged
+SENSITIVE_PARAMS = ("access_token", "service_account_info")
+REDACTED = "********"
+
+
+def redact_params(params):
+    return dict(
+        (key, REDACTED if key in SENSITIVE_PARAMS and value else value)
+        for key, value in params.items()
+    )
+
+
 class GcpLookupException(Exception):
     pass
 
@@ -229,7 +241,7 @@ class LookupModule(LookupBase):
         for param in ["project", "auth_kind", "service_account_file", "service_account_info", "service_account_email", "access_token"]:
             params[param] = self.fallback_from_env(param)
 
-        self._display.vvv(msg=f"Module Parameters: {params}")
+        self._display.vvv(msg=f"Module Parameters: {redact_params(params)}")
         fake_module = GcpMockModule(params)
         result = self.get_parameter(fake_module)
         return [base64.b64decode(result)]
@@ -292,7 +304,11 @@ class LookupModule(LookupBase):
                 **module.params
             )
         response = auth.get(url)
-        self._display.vvv(msg=f"Response: {response.status_code} for {response.request.url}: {response.json()}")
+        # the body of a successful response holds the value itself, so only log it on errors
+        if response.status_code == 200:
+            self._display.vvv(msg=f"Response: {response.status_code} for {response.request.url}")
+        else:
+            self._display.vvv(msg=f"Response: {response.status_code} for {response.request.url}: {response.json()}")
         if response.status_code != 200:
             self.raise_error(module, f"Failed to lookup parameter value via {response.request.url} {response.status_code}")
             return ''
