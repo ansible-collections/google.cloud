@@ -1,0 +1,3 @@
+security_fixes:
+  - gcp_secret_manager - no longer write the access token, the service account contents and the secret value to the output at verbosity 3 or higher (https://github.com/ansible-collections/google.cloud/issues/799).
+  - gcp_parameter_manager - no longer write the access token, the service account info and the parameter value to the output at verbosity 3 or higher (https://github.com/ansible-collections/google.cloud/issues/799).
