@@ -10,6 +10,7 @@ from unittest import mock
 from ansible.plugins.loader import lookup_loader
 from ansible.utils.display import Display
 from ansible_collections.google.cloud.plugins.lookup import gcp_secret_manager
+from ansible_collections.google.cloud.plugins.module_utils import gcp_utils
 
 TOKEN = "ya29.not-a-real-token"
 SA_CONTENTS = '{"type": "service_account", "private_key": "not-a-real-key"}'
@@ -94,9 +95,9 @@ class TestRedactParams(unittest.TestCase):
     def test_masks_only_set_credentials(self):
         params = {"key": "s", "access_token": TOKEN, "service_account_contents": None, "project": "p"}
 
-        redacted = gcp_secret_manager.redact_params(params)
+        redacted = gcp_utils.redact_params(params)
 
-        self.assertEqual(redacted["access_token"], gcp_secret_manager.REDACTED)
+        self.assertEqual(redacted["access_token"], gcp_utils.REDACTED)
         self.assertIsNone(redacted["service_account_contents"])
         self.assertEqual(redacted["key"], "s")
         # the params used for the API calls are left alone

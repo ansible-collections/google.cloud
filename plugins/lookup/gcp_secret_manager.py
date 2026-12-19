@@ -161,22 +161,11 @@ except ImportError:
 try:
     from ansible_collections.google.cloud.plugins.module_utils.gcp_utils import (
         GcpSession,
+        redact_params,
     )
     HAS_GOOGLE_CLOUD_COLLECTION = True
 except ImportError:
     HAS_GOOGLE_CLOUD_COLLECTION = False
-
-
-# parameters that hold credentials, masked before the parameters are logged
-SENSITIVE_PARAMS = ("access_token", "service_account_contents")
-REDACTED = "********"
-
-
-def redact_params(params):
-    return dict(
-        (key, REDACTED if key in SENSITIVE_PARAMS and value else value)
-        for key, value in params.items()
-    )
 
 
 class GcpLookupException(Exception):

@@ -29,6 +29,21 @@ from ansible.module_utils.basic import AnsibleModule, env_fallback
 from ansible.module_utils.common.text.converters import to_text
 
 
+# parameters that hold credentials, masked before the parameters are logged
+SENSITIVE_PARAMS = ("access_token", "service_account_contents", "service_account_info")
+REDACTED = "********"
+
+
+def redact_params(params):
+    """
+    Returns a copy of params with the credentials masked, safe to log.
+    """
+    return dict(
+        (key, REDACTED if key in SENSITIVE_PARAMS and value else value)
+        for key, value in params.items()
+    )
+
+
 def navigate_hash(source: T.Dict, path: T.List, default: T.Any = None) -> T.Any:
     """
     Navigates a k/v dictionary for a path represented by a list,
