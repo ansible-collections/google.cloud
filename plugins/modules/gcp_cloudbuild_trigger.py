@@ -1068,8 +1068,8 @@ EXAMPLES = r"""
       repo_name: my-repo-name
     logs_bucket: gs://my-bucket/logs
     step:
-      - name: gcr.io/cloud-builders/gsutil
-        args: ["cp", "gs://my-bucket/remotefile.zip", "localfile.zip"]
+      - name: gcr.io/cloud-builders/gcloud
+        args: ["storage", "cp", "gs://my-bucket/remotefile.zip", "localfile.zip"]
         secret_env: ["MY_SECRET"]
       - name: ubuntu
         script: |

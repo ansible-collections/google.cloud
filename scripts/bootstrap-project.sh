@@ -65,7 +65,7 @@ if ! gcloud storage buckets describe "${BUCKET_NAME}" > /dev/null; then
     gcloud storage buckets create "${BUCKET_NAME}" --project="${PROJECT_ID}"
 fi
 
-gsutil cp ./test-fixtures/cloud-function.zip "${BUCKET_NAME}"
+gcloud storage cp ./test-fixtures/cloud-function.zip "${BUCKET_NAME}"
 
 
 # The following is hard to automate, so echo

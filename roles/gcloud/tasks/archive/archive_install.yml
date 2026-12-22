@@ -22,7 +22,6 @@
     - docker-credential-gcloud
     - gcloud
     - git-credential-gcloud.sh
-    - gsutil
   when: not gcloud_install_script
 
 - name: Gcloud | Archive | Add command completion

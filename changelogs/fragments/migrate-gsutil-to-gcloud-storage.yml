@@ -1,0 +1,13 @@
+---
+breaking_changes:
+  - gcloud role - Stop symlinking ``gsutil`` into ``/usr/bin`` during archive
+    installations (``gcloud_install_type=archive`` with
+    ``gcloud_install_script=false``). Use ``gcloud storage`` instead, as
+    ``gsutil`` will no longer be included in the default Google Cloud CLI
+    installation package after March 2027.
+trivial:
+  - gcp_cloudbuild_trigger - Update build trigger example and MMv1 overlay
+    template to use ``gcr.io/cloud-builders/gcloud`` with ``storage cp``
+    instead of ``gcr.io/cloud-builders/gsutil``.
+  - scripts/bootstrap-project.sh - Replace ``gsutil cp`` with
+    ``gcloud storage cp``.
